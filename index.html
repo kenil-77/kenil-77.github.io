@@ -309,7 +309,9 @@
             border-radius: 12px;
             overflow: hidden;
         }
-        .video-frame iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+        .video-frame iframe { position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: 0; transform-origin: 0 0; }
+        /* Drive's player is never shorter than 300px, so it gets a taller box when scripts are off */
+        html:not(.js) .video-frame { width: 100%; min-height: 302px; }
         .intro-video p { margin-top: 0.85rem; font-size: 0.95rem; color: var(--text-muted); }
         .intro-video p a { color: var(--accent); }
 
@@ -1073,6 +1075,23 @@
     }, { threshold: 0.1 });
 
     document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+    // Drive's player cuts the picture off below 560px wide, so on small screens
+    // it is drawn at 560px and scaled down to fit
+    const videoFrame = document.querySelector('.video-frame');
+    const videoPlayer = videoFrame && videoFrame.querySelector('iframe');
+    function fitVideo() {
+        const width = videoFrame.clientWidth;
+        const scale = Math.min(1, width / 560);
+        videoPlayer.style.width = (width / scale) + 'px';
+        videoPlayer.style.height = (videoFrame.clientHeight / scale) + 'px';
+        videoPlayer.style.transform = scale < 1 ? 'scale(' + scale + ')' : 'none';
+    }
+    if (videoPlayer) {
+        fitVideo();
+        window.addEventListener('resize', fitVideo);
+        window.addEventListener('load', fitVideo);
+    }
 </script>
 
 </body>
